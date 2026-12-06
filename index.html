@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
+    
+    
+    
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <meta charset="utf-8" />
+
+    <script src="objects.js"></script>
+    <script src="Individual.js"></script>
+    <script src="Population.js"></script>
+
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Evolutionary Algorithm</p>
+          <h1>Image approximation</h1>
+        </div>
+        <div class="run-state" id="run-state" aria-live="polite">
+          <span class="state-dot"></span>
+          <span id="run-state-text">Preparing</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="Image approximation workspace">
+        <aside class="control-panel">
+          <div class="panel-heading">
+            <h2>Settings</h2>
+            <p>Applying settings starts a fresh approximation.</p>
+          </div>
+
+          <div class="control-grid">
+            <label class="control-wide">
+              <span>Preset image</span>
+              <select id="preset-input">
+                <option value="presets/Tokyo.jpg">Tokyo</option>
+                <option value="presets/minecraft.webp">Minecraft</option>
+                <option value="presets/BladeRunner.jpeg">Blade Runner</option>
+                <option value="presets/mountain.jpg">Mountain</option>
+                <option value="presets/wave.jpg">Wave</option>
+                <option value="presets/monalisa.jpeg">Mona Lisa</option>
+                <option value="presets/totoro.jpeg">Totoro</option>
+              </select>
+            </label>
+            <fieldset class="shape-options control-wide">
+              <legend>Allowed shapes</legend>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Circle" checked><span>Circle</span></label>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Ellipse" checked><span>Ellipse</span></label>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Rectangle" checked><span>Rectangle</span></label>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Square" checked><span>Square</span></label>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Triangle" checked><span>Triangle</span></label>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Quad" checked><span>Quad</span></label>
+              <label class="checkbox-control"><input type="checkbox" name="shape" value="Arc" checked><span>Arc</span></label>
+            </fieldset>
+            <label>
+              <span>Population</span>
+              <input id="population-input" type="number" min="25" max="2000" step="25" value="500">
+            </label>
+            <label>
+              <span>Mutation rate</span>
+              <input id="mutation-input" type="number" min="0.01" max="1" step="0.01" value="0.15">
+            </label>
+            <label>
+              <span>Generations</span>
+              <input id="steps-input" type="number" min="1" max="50" step="1" value="10">
+            </label>
+            <label>
+              <span>Target resolution</span>
+              <input id="resolution-input" type="number" min="50" max="500" step="25" value="200">
+            </label>
+            <label class="control-wide">
+              <span>Maximum shapes</span>
+              <input id="shapes-input" type="number" min="10" max="10000" step="10" value="1000">
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button class="button button-primary" id="apply-button" type="button">Apply &amp; reset</button>
+            <button class="button button-secondary" id="pause-button" type="button">Pause</button>
+            <button class="button button-quiet" id="reset-button" type="button">Reset</button>
+            <button class="button button-secondary" id="download-button" type="button" disabled>Download SVG</button>
+          </div>
+        </aside>
+
+        <section class="canvas-panel" aria-label="Generated approximation">
+          <div class="canvas-toolbar">
+            <span>Generated image</span>
+            <span id="shape-counter">0 / 1,000 shapes</span>
+          </div>
+          <div id="canvas-stage" class="canvas-stage">
+            <div class="loading-overlay" id="loading-overlay" role="status" aria-live="polite">
+              <span class="loading-spinner" aria-hidden="true"></span>
+              <span id="loading-message">Loading target image…</span>
+            </div>
+          </div>
+          <div class="progress-track" aria-label="Generation progress">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <p id="progress-text" class="progress-text">Waiting to start…</p>
+        </section>
+
+        <section class="target-panel" aria-label="Target image">
+          <div class="canvas-toolbar">
+            <span>Target image</span>
+            <span id="target-resolution">Loading…</span>
+          </div>
+          <div id="target-preview" class="target-preview"></div>
+        </section>
+      </section>
+    </main>
+    <script src="sketch.js"></script>
+  </body>
+</html>
