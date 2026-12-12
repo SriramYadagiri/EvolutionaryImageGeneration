@@ -19,7 +19,7 @@ const SHAPE_TYPES = { Circle, Ellipse, Rectangle, Square, Triangle, Quad, Arc };
 let objects = Object.values(SHAPE_TYPES);
 
 async function setup() {
-  fullImg = await loadImage(document.getElementById("preset-input").value);
+  fullImg = await loadImage(`./${select('#preset-input').value()}`);
 
   const canvas = createCanvas(fullImg.width, fullImg.height);
   canvas.parent("canvas-stage");
@@ -53,6 +53,7 @@ function setupControls() {
   document.getElementById("pause-button").addEventListener("click", togglePause);
   document.getElementById("reset-button").addEventListener("click", resetRun);
   document.getElementById("preset-input").addEventListener("change", changePreset);
+  document.getElementById("upload-input").addEventListener("change", uploadImage);
   document.getElementById("download-button").addEventListener("click", downloadOutput);
 }
 
@@ -115,15 +116,33 @@ function updateAllowedShapes() {
 }
 
 async function changePreset(event) {
+  await loadTargetImage(`./${event.target.value}`);
+}
+
+async function uploadImage(event) {
+  const file = event.target.files[0];
+  event.target.value = "";
+
+  if (!file) return;
+
+  const imageUrl = URL.createObjectURL(file);
+  try {
+    await loadTargetImage(imageUrl, "Loading uploaded image…");
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
+}
+
+async function loadTargetImage(source, loadingMessage = "Loading target image…") {
   const wasRunning = !isPaused;
   isReady = false;
   noLoop();
-  setLoading(true, "Loading target image…");
+  setLoading(true, loadingMessage);
   updateProgressUI("Loading image");
   await waitForPaint();
 
   try {
-    fullImg = await loadImage(`./${event.target.value}`);
+    fullImg = await loadImage(source);
     resizeCanvas(fullImg.width, fullImg.height);
     background(255);
     imgElement.elt.src = fullImg.canvas.toDataURL();
@@ -133,6 +152,14 @@ async function changePreset(event) {
     updateTargetDetails();
     isReady = true;
     updateProgressUI(wasRunning ? "Running" : "Paused");
+
+    if (wasRunning) {
+      loop();
+    }
+  } catch (error) {
+    console.error("Could not load target image", error);
+    isReady = true;
+    updateProgressUI("Could not load image");
 
     if (wasRunning) {
       loop();
